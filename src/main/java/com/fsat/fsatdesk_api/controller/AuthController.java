@@ -1,12 +1,8 @@
 package com.fsat.fsatdesk_api.controller;
 
-import com.fsat.fsatdesk_api.dto.JwtResponse;
-import com.fsat.fsatdesk_api.dto.LoginRequest;
-import com.fsat.fsatdesk_api.model.User;
-import com.fsat.fsatdesk_api.security.JwtTokenProvider;
-import com.fsat.fsatdesk_api.service.UserService;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDate;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -14,10 +10,20 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
-import java.util.Map;
+import com.fsat.fsatdesk_api.dto.JwtResponse;
+import com.fsat.fsatdesk_api.dto.LoginRequest;
+import com.fsat.fsatdesk_api.model.User;
+import com.fsat.fsatdesk_api.security.JwtTokenProvider;
+import com.fsat.fsatdesk_api.service.UserService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -49,6 +55,13 @@ public class AuthController {
         }
 
         return ResponseEntity.ok(new JwtResponse(jwt, user.getId(), user.getName(), user.getEmail(), user.getRol(), user.getPerms()));
+    }
+
+    @GetMapping("/api/auth/me")
+    public ResponseEntity<?> getCurrentUser(Authentication authentication) {
+        return ResponseEntity.ok(Map.of(
+            "username", authentication.getName()
+        ));
     }
 
     @PostMapping("/change-password")

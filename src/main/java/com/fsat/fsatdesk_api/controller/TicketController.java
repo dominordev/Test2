@@ -1,18 +1,27 @@
 package com.fsat.fsatdesk_api.controller;
 
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.fsat.fsatdesk_api.dto.CommentRequest;
 import com.fsat.fsatdesk_api.dto.TicketRequest;
 import com.fsat.fsatdesk_api.model.Ticket;
 import com.fsat.fsatdesk_api.security.UserPrincipal;
 import com.fsat.fsatdesk_api.service.TicketService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/tickets")
@@ -56,27 +65,59 @@ public class TicketController {
 
     @PatchMapping("/{ticketId}/status")
     @PreAuthorize("hasRole('ADMIN') or (hasRole('TECNICO') and hasAuthority('PERM_STS'))")
-    public ResponseEntity<Ticket> changeStatus(@PathVariable String ticketId, @RequestBody String status) {
-        return ResponseEntity.ok(ticketService.changeStatus(ticketId, status));
+    public ResponseEntity<Ticket> changeStatus(
+            @PathVariable String ticketId,
+            @RequestBody String status
+    ) {
+        String cleanStatus = status.replace("\"", "").trim();
+
+        return ResponseEntity.ok(
+            ticketService.changeStatus(ticketId, cleanStatus)
+        );
     }
 
     @PatchMapping("/{ticketId}/assign")
     @PreAuthorize("hasRole('ADMIN') or (hasRole('TECNICO') and hasAuthority('PERM_ASG'))")
-    public ResponseEntity<Ticket> assignTecnico(@PathVariable String ticketId, @RequestBody String tecnicoName) {
-        return ResponseEntity.ok(ticketService.assignTecnico(ticketId, tecnicoName));
+    public ResponseEntity<Ticket> assignTecnico(
+            @PathVariable String ticketId,
+            @RequestBody String tecnicoName
+    ) {
+        String cleanTecnicoName = tecnicoName.replace("\"", "").trim();
+
+        return ResponseEntity.ok(
+            ticketService.assignTecnico(ticketId, cleanTecnicoName)
+        );
     }
 
     @PatchMapping("/{ticketId}/priority")
     @PreAuthorize("hasRole('ADMIN') or (hasRole('TECNICO') and hasAuthority('PERM_PRI'))")
-    public ResponseEntity<Ticket> changePriority(@PathVariable String ticketId, @RequestBody String priority) {
-        return ResponseEntity.ok(ticketService.changePriority(ticketId, priority));
+    public ResponseEntity<Ticket> changePriority(
+            @PathVariable String ticketId,
+            @RequestBody String priority
+    ) {
+        String cleanPriority = priority.replace("\"", "").trim();
+
+        return ResponseEntity.ok(
+            ticketService.changePriority(ticketId, cleanPriority)
+        );
     }
 
     @PostMapping("/{ticketId}/comment")
-    public ResponseEntity<Ticket> addComment(@PathVariable String ticketId,
-                                             @Valid @RequestBody CommentRequest commentRequest,
-                                             @AuthenticationPrincipal UserPrincipal currentUser) {
-        return ResponseEntity.ok(ticketService.addComment(ticketId, currentUser.getUsername(), commentRequest.getComment()));
+    public ResponseEntity<Ticket> addComment(
+            @PathVariable String ticketId,
+            @Valid @RequestBody CommentRequest commentRequest,
+            @AuthenticationPrincipal UserPrincipal currentUser
+    ) {
+        System.out.println("=== ENTRÓ AL ENDPOINT DE COMENTARIO ===");
+        System.out.println("Usuario autenticado: " + currentUser);
+
+        return ResponseEntity.ok(
+            ticketService.addComment(
+                ticketId,
+                currentUser.getUsername(),
+                commentRequest.getComment()
+            )
+        );
     }
 
     @DeleteMapping("/{ticketId}")
